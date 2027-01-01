@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; connect-src 'self'; media-src blob: data:; script-src 'sha256-rAW2vpwHn3TTwf6HfzKWd7SM5MV5q8QxK/Sv39GGG2c=' 'sha256-FhSeZMqT1zXlKNn99S2R6lbZ2/y8svHkDr4W1SR6LNs='; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#070d20"><meta name="format-detection" content="telephone=no,email=no">
+<title>新年，见字如面</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#070d20;color:#fae9d1;font-family:STSong,"Songti SC",SimSun,serif}
+#sky{min-height:100vh;min-height:100svh;display:grid;place-items:center;text-align:center;padding:22px;background:radial-gradient(ellipse at center,#172340 0,transparent 69%),linear-gradient(167deg,#060917,#10162f);position:relative;overflow:hidden}
+#sky section{max-width:390px;position:relative;width:100%;padding-bottom:6vh}
+#sky svg{width:206px;height:144px;max-width:70%;overflow:visible;filter:drop-shadow(0 0 12px #ffcb8140)}
+#sky h1{font-size:clamp(24px,6.9vw,33px);letter-spacing:.12em;font-weight:400;margin:9px auto 18px}
+#sky p{font:14px/1.95 system-ui,sans-serif;color:#d2d7e5;letter-spacing:.06em;white-space:pre-line}
+#sky input,#sky button{padding:13px 20px;border:1px solid #f5cd9459;border-radius:28px;font-size:16px;display:block;margin:14px auto;width:93%;max-width:295px}
+#sky input{background:#0002;color:#fdf7ee}#sky button{color:#251812;background:#f5d5a5;cursor:pointer}
+#sky i{position:absolute;border-radius:50%;background:#fff6e0;box-shadow:0 0 6px 1px #8eaaff88;animation:shine 3s infinite alternate}
+#seal{animation:shine 1.7s infinite alternate;transform-origin:center}
+@keyframes shine{from{opacity:.4}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#sky i,#seal{animation:none}}
+</style></head><body>
+<div id="sky"><section>
+<svg viewBox="0 0 216 148" fill="none" stroke="#ffda9e" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.4" aria-hidden="true">
+<g transform="rotate(-8 108 71)">
+<rect x="53" y="44" rx="4" width="110" height="71" fill="#131c37"/><path d="M54 46L103 82Q108 85 113 82L162 46M54 113L93 75M162 113L123 75"/>
+<g id="seal"><circle cx="108" cy="80" r="14" fill="#bc4e52" stroke="#f99d89"/><path d="M108 87C91 75 105 70 108 77C111 70 124 75 108 87Z" fill="#ffe0ba" stroke="none"/></g>
+</g>
+<path d="M18 72q23 9 11 16t-5-10q6-13 26-14M164 83q31 0 41-40" stroke-dasharray="2 5" opacity=".75"/>
+<path d="M164 8Q165 23 178 24Q165 25 164 40Q163 25 150 24Q163 23 164 8Z" fill="#ffda9e"/>
+<path d="M43 26v12m6-6H37m150 66v15m7-7h-14M32 116v8m4-4h-8"/>
+</svg>
+<h1>新年，见字如面</h1><p id="hint" role="status">正在拆开这封信…</p>
+<form hidden><input type="password" placeholder="粘贴收到的完整链接" aria-label="收到的完整链接" autocomplete="off" spellcheck="false"><button>拆开这封信</button></form>
+<noscript>请在手机浏览器中打开完整链接。</noscript>
+</section></div>
+<script>
+(async function(){
+ const sc=document.getElementById('sky'),message=document.getElementById('hint'),form=sc.querySelector('form'),field=form.querySelector('input');
+ for(let i=0;i<116;i++){let s=document.createElement('i'),v=.6+Math.random()*1.7;s.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;width:'+v+'px;height:'+v+'px;animation-delay:-'+Math.random()*4+'s;opacity:.54';sc.prepend(s)}
+ const extract=s=>(s.match(/(?:^|#|%23)([a-fA-F0-9]{64})(?![a-fA-F0-9])/i)||[])[1];
+ const token=extract(location.hash);
+ if(!window.isSecureContext||!window.crypto||!crypto.subtle){message.textContent='请复制完整链接，\n用手机自带浏览器打开。';return}
+ addEventListener('hashchange',()=>location.reload(),{once:true});
+ form.onsubmit=e=>{e.preventDefault();let t=extract(field.value.trim());if(!t){message.textContent='链接似乎不完整，请重新复制。';return}field.value='';if(t===token)location.reload();else location.hash=t};
+ function needLink(s){message.textContent=s;form.hidden=false}
+ if(!token){needLink('请粘贴收到的完整链接，\n记得保留 # 后面的内容。');return}
+ const unpack=async(name,key)=>{
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),name==='note.bin'?24000:70000);
+   try{
+    const r=await fetch('./'+name,{signal:ctl.signal,referrerPolicy:'no-referrer',credentials:'omit'});
+    if(!r.ok)throw Error('network');
+    const b=new Uint8Array(await r.arrayBuffer());
+    return await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(name)},key,b.subarray(12))
+   }finally{clearTimeout(timer)}
+ };
+ try{
+   const key=await crypto.subtle.importKey('raw',new Uint8Array(token.match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['decrypt']);
+   const raw=await unpack('note.bin',key);
+   const parsed=new DOMParser().parseFromString(new TextDecoder().decode(raw),'text/html');
+   const script=parsed.querySelector('script:not([type])');const code=script.textContent;script.remove();
+   window.openParcel=file=>unpack(file,key);
+   document.head.replaceChildren(...parsed.head.childNodes);
+   document.body.replaceChildren(...parsed.body.childNodes);
+   const launch=document.createElement('script');launch.textContent=code;document.body.appendChild(launch);
+ }catch(e){
+   if(e.name==='OperationError')needLink('这条链接无法打开信件。\n请重新识别二维码或粘贴完整链接。');
+   else{message.textContent='连接有点慢，请再试一次。';form.hidden=false;field.hidden=true;form.querySelector('button').textContent='重新打开';form.onsubmit=e=>{e.preventDefault();location.reload()}}
+ }
+})()
+</script></body></html>
